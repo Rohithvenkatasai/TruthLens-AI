@@ -1,0 +1,19 @@
+TRUTHLENS AI - MISCLASSIFIED IMAGES
+
+real_0035.jpg | Actual: real | Predicted: fake | Confidence: 56.62%
+real_0051.jpg | Actual: real | Predicted: fake | Confidence: 78.02%
+real_0063.jpg | Actual: real | Predicted: fake | Confidence: 73.31%
+real_0071.jpg | Actual: real | Predicted: fake | Confidence: 66.8%
+real_0083.jpg | Actual: real | Predicted: fake | Confidence: 73.75%
+fake_0000.jpg | Actual: fake | Predicted: real | Confidence: 83.17%
+fake_0005.jpg | Actual: fake | Predicted: real | Confidence: 59.46%
+fake_0010.jpg | Actual: fake | Predicted: real | Confidence: 78.02%
+fake_0012.jpg | Actual: fake | Predicted: real | Confidence: 54.31%
+fake_0015.jpg | Actual: fake | Predicted: real | Confidence: 63.73%
+fake_0026.jpg | Actual: fake | Predicted: real | Confidence: 51.16%
+fake_0032.jpg | Actual: fake | Predicted: real | Confidence: 56.17%
+fake_0039.jpg | Actual: fake | Predicted: real | Confidence: 52.05%
+fake_0040.jpg | Actual: fake | Predicted: real | Confidence: 64.67%
+fake_0042.jpg | Actual: fake | Predicted: real | Confidence: 67.05%
+fake_0057.jpg | Actual: fake | Predicted: real | Confidence: 61.7%
+fake_0071.jpg | Actual: fake | Predicted: real | Confidence: 72.13%

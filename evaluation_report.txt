@@ -1,0 +1,15 @@
+TRUTHLENS AI MODEL EVALUATION
+
+Accuracy: 80.00%
+Precision: 80.00%
+Recall: 80.00%
+F1 Score: 80.00%
+
+              precision    recall  f1-score   support
+
+        fake       0.80      0.80      0.80        20
+        real       0.80      0.80      0.80        20
+
+    accuracy                           0.80        40
+   macro avg       0.80      0.80      0.80        40
+weighted avg       0.80      0.80      0.80        40

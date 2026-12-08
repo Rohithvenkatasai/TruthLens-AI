@@ -1,0 +1,208 @@
+
+from io import BytesIO
+from datetime import datetime
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Image as ReportImage,
+    Table,
+    TableStyle,
+)
+
+
+def generate_pdf_report(
+    filename,
+    prediction,
+    confidence,
+    real_probability,
+    fake_probability,
+    device,
+    original_image,
+    gradcam_overlay,
+):
+    """Generate a downloadable TruthLens AI PDF analysis report."""
+
+    buffer = BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=45,
+        leftMargin=45,
+        topMargin=40,
+        bottomMargin=40,
+    )
+
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        "ReportTitle",
+        parent=styles["Title"],
+        fontSize=22,
+        textColor=colors.HexColor("#123B62"),
+        alignment=TA_CENTER,
+        spaceAfter=8,
+    )
+
+    subtitle_style = ParagraphStyle(
+        "Subtitle",
+        parent=styles["Normal"],
+        fontSize=10,
+        textColor=colors.grey,
+        alignment=TA_CENTER,
+    )
+
+    heading_style = ParagraphStyle(
+        "SectionHeading",
+        parent=styles["Heading2"],
+        fontSize=14,
+        textColor=colors.HexColor("#123B62"),
+        spaceBefore=14,
+        spaceAfter=8,
+    )
+
+    normal_style = styles["BodyText"]
+
+    story = []
+
+    # Title
+    story.append(Paragraph("TRUTHLENS AI", title_style))
+    story.append(
+        Paragraph(
+            "Image Authenticity Analysis Report",
+            subtitle_style,
+        )
+    )
+
+    story.append(Spacer(1, 12))
+
+    story.append(
+        Paragraph(
+            f"Report generated: {datetime.now().strftime('%d %B %Y, %I:%M %p')}",
+            subtitle_style,
+        )
+    )
+
+    # Analysis details
+    story.append(
+        Paragraph("1. Analysis Details", heading_style)
+    )
+
+    safe_filename = (
+        str(filename)
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+    )
+
+    details = [
+        ["Property", "Result"],
+        ["Image filename", safe_filename],
+        ["Prediction", prediction.upper()],
+        ["Model confidence", f"{confidence:.2f}%"],
+        ["Real probability", f"{real_probability:.2f}%"],
+        ["Fake probability", f"{fake_probability:.2f}%"],
+        ["Model architecture", "MobileNetV3-Small"],
+        ["Inference device", device],
+    ]
+
+    table = Table(details, colWidths=[180, 290])
+
+    table.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#123B62")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#F2F5F8")),
+            ("PADDING", (0, 0), (-1, -1), 8),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ])
+    )
+
+    story.append(table)
+
+    # Original image
+    story.append(
+        Paragraph("2. Uploaded Image", heading_style)
+    )
+
+    image_buffer = BytesIO()
+    original_image.save(image_buffer, format="PNG")
+    image_buffer.seek(0)
+
+    story.append(
+        ReportImage(
+            image_buffer,
+            width=3.5 * inch,
+            height=3.0 * inch,
+            kind="proportional",
+        )
+    )
+
+    # Grad-CAM overlay
+    story.append(
+        Paragraph("3. Grad-CAM Explainability", heading_style)
+    )
+
+    story.append(
+        Paragraph(
+            "The following visualization highlights image regions "
+            "that influenced the model's prediction.",
+            normal_style,
+        )
+    )
+
+    story.append(Spacer(1, 8))
+
+    overlay_buffer = BytesIO()
+    gradcam_overlay.save(overlay_buffer, format="PNG")
+    overlay_buffer.seek(0)
+
+    story.append(
+        ReportImage(
+            overlay_buffer,
+            width=3.5 * inch,
+            height=3.0 * inch,
+            kind="proportional",
+        )
+    )
+
+    # Disclaimer
+    story.append(
+        Paragraph("4. Important Disclaimer", heading_style)
+    )
+
+    story.append(
+        Paragraph(
+            "TruthLens AI is an experimental image classification "
+            "system trained on a small dataset. Its predictions and "
+            "confidence scores are not definitive forensic evidence. "
+            "The current model has not been validated as a general "
+            "human-face deepfake or video detector. Do not use this "
+            "report as the sole basis for important decisions.",
+            normal_style,
+        )
+    )
+
+    story.append(Spacer(1, 15))
+
+    story.append(
+        Paragraph(
+            "Generated by TruthLens AI | Python, PyTorch and Streamlit",
+            subtitle_style,
+        )
+    )
+
+    document.build(story)
+
+    buffer.seek(0)
+
+    return buffer.getvalue()
